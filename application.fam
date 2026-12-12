@@ -1,0 +1,13 @@
+App(
+    appid="cavia_catch",
+    name="Cavia Catch",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="cavia_catch_app",
+    requires=["gui", "storage", "notification"],
+    stack_size=2 * 1024,
+    fap_category="Games",
+    fap_icon="cavia_catch.png",
+    fap_author="Invict Game Studio",
+    fap_version="1.0",
+    fap_description="Vang groente, ontwijk stenen en popcorn over gevaar heen.",
+)
