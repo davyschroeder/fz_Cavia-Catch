@@ -4,7 +4,7 @@ A 1-bit game for the Flipper Zero. You are a guinea pig: catch the falling veget
 
 ![Cavia Catch on the 128x64 screen](screenshots/cavia-catch.png)
 
-**Play it in your browser:** [davyschroeder.nl/flipper.html](https://davyschroeder.nl/flipper.html#cavia-catch)
+**Play it in your browser:** [davyschroeder.nl/cavia-catch.html](https://davyschroeder.nl/cavia-catch.html)
 
 ## How to play
 
@@ -47,6 +47,6 @@ The game logic and the drawing of the C version have been run on a PC against a 
 | `cavia_catch.png` | Icon in the app menu (10x10) |
 | `web/index.html` | The browser version, one file that also works from disk |
 
-The browser version is made from the Flipper Zero page of [davyschroeder.nl](https://davyschroeder.nl/flipper.html); both versions have the same rules and the same sprites.
+The browser version is made from the game's page on [davyschroeder.nl](https://davyschroeder.nl/cavia-catch.html); both versions have the same rules and the same sprites.
 
 Invict Game Studio · [davyschroeder.nl](https://davyschroeder.nl)
