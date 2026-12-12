@@ -1,66 +1,52 @@
 # Cavia Catch
 
-Een 1-bit spelletje voor de Flipper Zero. Speel het hier, of zet het op je eigen Flipper.
+A 1-bit game for the Flipper Zero. You are a guinea pig: catch the falling vegetables, dodge the stones and popcorn over danger.
 
-![Cavia Catch op het 128×64-scherm](screenshots/cavia-catch.webp)
+![Cavia Catch on the 128x64 screen](screenshots/cavia-catch.png)
 
-**Speel het in je browser:** [davyschroeder.nl/flipper.html](https://davyschroeder.nl/flipper.html)
+**Play it in your browser:** [davyschroeder.nl/flipper.html](https://davyschroeder.nl/flipper.html#cavia-catch)
 
-## Zo speel je
-
-- Vang wortels, sla en komkommer: elk stuk is 1 punt.
-- De gouden paardenbloem is 5 punten en geeft een hartje terug.
-- Stenen kosten een hartje. Na drie hartjes ben je af.
-- Druk OK voor een popcorn-sprong. Kaats je in de lucht tegen een steen, dan krijg je 2 punten. De POP-balk laadt daarna weer op.
-
-← → lopen · OK / Spatie / ↑ popcorn-sprong · Esc pauze
-
-## Op je echte Flipper
-
-1. Zet `application.fam` en `cavia_catch.c` samen in een map `cavia_catch`.
-2. Installeer ufbt en sluit je Flipper met USB aan.
-3. Bouw en start het spel in die map:
-
-```
-pip install --upgrade ufbt
-cd cavia_catch
-ufbt launch
-```
-
-Het spel komt daarna ook onder Apps → Games te staan. Met Back verlaat je het vanaf het titelscherm, en lang Back drukken sluit het altijd af.
-
----
-
-## English
-
-A 1-bit game for the Flipper Zero. Play it here, or put it on your own Flipper.
-
-**How to play**
+## How to play
 
 - Catch carrots, lettuce and cucumber: each piece is 1 point.
 - The golden dandelion is 5 points and gives you a heart back.
 - Stones cost a heart. After three hearts you're out.
 - Press OK for a popcorn jump. Bounce a stone away while in the air and you get 2 points. The POP bar then charges again.
 
-← → walk · OK / Space / ↑ popcorn jump · Esc pause
+| | Flipper | Browser |
+|---|---|---|
+| Walk | Left / Right | ← → |
+| Popcorn jump | OK or Up | Space, Enter or ↑ |
+| Pause | Back | Esc |
+| Quit | Back on the title screen, or hold Back | |
 
-**On your real Flipper**
+## On your real Flipper
 
-1. Put `application.fam` and `cavia_catch.c` together in a folder `cavia_catch`.
-2. Install ufbt and connect your Flipper with USB.
-3. Build and start the game in that folder: `pip install --upgrade ufbt`, `cd cavia_catch`, `ufbt launch`.
+1. Download this repository (Code → Download ZIP) or clone it. The app needs `application.fam`, `cavia_catch.c` and `cavia_catch.png` together in one folder.
+2. Install [ufbt](https://github.com/flipperdevices/flipperzero-ufbt) and connect your Flipper with USB.
+3. Build and start the game in that folder:
 
-After that the game is also listed under Apps → Games. Back leaves it from the title screen, and holding Back always closes it.
+```
+pip install --upgrade ufbt
+cd fz_Cavia-Catch
+ufbt launch
+```
 
-## Bestanden / Files
+After that the game is also listed under Apps → Games. The high score is kept on the SD card (`apps_data/cavia_catch/best.bin`).
 
-| | |
+## Status
+
+The game logic and the drawing of the C version have been run on a PC against a small stand-in for the Flipper API, with the warning flags of the Flipper app build and with address and undefined-behaviour checks on. It has **not** been built with ufbt or played on a real Flipper yet. If `ufbt launch` reports an error, please open an issue with the message.
+
+## Files
+
+| File | What it is |
 |---|---|
-| `cavia_catch.c` | Het spel voor de Flipper (C) / the Flipper app |
-| `application.fam` | App-manifest voor ufbt / app manifest for ufbt |
-| `cavia_catch.png` | Pictogram in het appmenu (10×10) / menu icon |
-| `web/index.html` | De speelbare browserversie, één HTML-bestand / the playable browser version |
+| `cavia_catch.c` | The game for the Flipper |
+| `application.fam` | App manifest for ufbt |
+| `cavia_catch.png` | Icon in the app menu (10x10) |
+| `web/index.html` | The browser version, one file that also works from disk |
 
-De highscore wordt op de SD-kaart bewaard (`apps_data/cavia_catch/best.bin`).
+The browser version is made from the Flipper Zero page of [davyschroeder.nl](https://davyschroeder.nl/flipper.html); both versions have the same rules and the same sprites.
 
 Invict Game Studio · [davyschroeder.nl](https://davyschroeder.nl)

@@ -1,9 +1,11 @@
 /*
  * Cavia Catch - Invict Game Studio
- * Flipper Zero external app (.fap). Bouwen: ufbt launch
+ * Flipper Zero external app (.fap). Build: ufbt launch
  *
- * Links/rechts: lopen   OK/omhoog: popcorn-sprong   Back: pauze
- * Back op titelscherm of lang Back: afsluiten
+ * Catch the falling vegetables, dodge the stones and popcorn over danger.
+ *
+ * Left/right: walk   OK/up: popcorn jump   Back: pause
+ * Back on the title screen, or hold Back: quit
  */
 #include <furi.h>
 #include <gui/gui.h>
@@ -13,8 +15,8 @@
 #include <stdlib.h>
 #include <stdio.h>
 
-#define W 128
-#define H 64
+#define SCREEN_W 128
+#define SCREEN_H 64
 #define GROUND 57
 #define MAX_ITEMS 20
 #define MAX_FX 8
@@ -70,7 +72,7 @@ typedef struct {
     int score, lives, best, spawn, inv, shake, level, msg;
 } Game;
 
-/* ---------- geluid ---------- */
+/* ---------- sound ---------- */
 static const NotificationSequence seq_catch = {&message_note_c6, &message_delay_10, &message_sound_off, NULL};
 static const NotificationSequence seq_gold = {
     &message_note_c6, &message_delay_25, &message_note_e6, &message_delay_25,
@@ -114,7 +116,7 @@ static void best_save(int best) {
     furi_record_close(RECORD_STORAGE);
 }
 
-/* ---------- spel ---------- */
+/* ---------- game ---------- */
 static void game_reset(Game* g) {
     g->px = 57;
     g->ph = 0;
@@ -161,7 +163,7 @@ static void item_add(Game* g) {
             it->k = KRock;
         else
             it->k = (Kind)(rand() % 3);
-        it->x = rndf(2, W - 2 - SW[it->k]);
+        it->x = rndf(2, SCREEN_W - 2 - SW[it->k]);
         it->y = -SH[it->k];
         it->vx = 0;
         it->vy = rndf(0.45f, 0.75f) + g->level * 0.07f;
@@ -186,6 +188,7 @@ static void jump(Game* g, NotificationApp* n) {
 
 static void game_update(Game* g, NotificationApp* n) {
     g->tick++;
+    if(g->shake > 0) g->shake--; /* in every state, or the game-over screen would keep shaking */
     if(g->st != StPlay) return;
 
     bool moving = false;
@@ -200,7 +203,7 @@ static void game_update(Game* g, NotificationApp* n) {
         moving = true;
     }
     if(g->px < 0) g->px = 0;
-    if(g->px > W - 14) g->px = W - 14;
+    if(g->px > SCREEN_W - 14) g->px = SCREEN_W - 14;
     if(moving && g->tick % 5 == 0) g->step ^= 1;
 
     if(g->air) {
@@ -217,7 +220,6 @@ static void game_update(Game* g, NotificationApp* n) {
         if(g->charge > 1.0f) g->charge = 1.0f;
     }
     if(g->inv > 0) g->inv--;
-    if(g->shake > 0) g->shake--;
     if(g->msg > 0) g->msg--;
 
     if(--g->spawn <= 0) {
@@ -287,7 +289,7 @@ static void game_update(Game* g, NotificationApp* n) {
             if(it->k == KRock && g->shake < 2) g->shake = 2;
             fx_add(g, it->x + w / 2, GROUND - 1, NULL, true, 8);
         }
-        if(it->y > H + 10 || it->x < -10 || it->x > W + 10) it->alive = false;
+        if(it->y > SCREEN_H + 10 || it->x < -10 || it->x > SCREEN_W + 10) it->alive = false;
     }
     for(int i = 0; i < MAX_FX; i++) {
         if(g->fx[i].t > 0) {
@@ -297,7 +299,7 @@ static void game_update(Game* g, NotificationApp* n) {
     }
 }
 
-/* ---------- tekenen ---------- */
+/* ---------- drawing ---------- */
 static void draw_cavia(Canvas* c, int x, int y, int dir, int step, bool air) {
     const uint8_t* s = dir > 0 ? (step ? cav_r_b : cav_r_a) : (step ? cav_l_b : cav_l_a);
     canvas_draw_xbm(c, x, y, 14, air ? 8 : 9, s);
@@ -308,8 +310,9 @@ static void draw_cavia(Canvas* c, int x, int y, int dir, int step, bool air) {
 }
 
 static void draw_ground(Canvas* c, int ox, int oy) {
-    canvas_draw_line(c, 0 + ox, GROUND + oy, W - 1 + ox, GROUND + oy);
-    for(int x = 0; x < W; x += 6) {
+    /* the ground line spans the screen, so the shake only moves it up and down */
+    canvas_draw_box(c, 0, GROUND + oy, SCREEN_W, 1);
+    for(int x = 0; x < SCREEN_W; x += 6) {
         canvas_draw_dot(c, x + ox, GROUND + 1 + oy);
         canvas_draw_dot(c, x + 2 + ox, GROUND + 2 + oy);
     }
@@ -318,9 +321,10 @@ static void draw_ground(Canvas* c, int ox, int oy) {
 static void draw_cb(Canvas* c, void* ctx) {
     Game* g = ctx;
     if(furi_mutex_acquire(g->mutex, 25) != FuriStatusOk) return;
-    char buf[24];
+    char buf[48];
     canvas_clear(c);
     canvas_set_color(c, ColorBlack);
+    canvas_set_bitmap_mode(c, true); /* sprites only draw their own pixels */
 
     if(g->st == StTitle) {
         canvas_set_font(c, FontPrimary);
@@ -329,13 +333,14 @@ static void draw_cb(Canvas* c, void* ctx) {
         canvas_draw_xbm(c, 30, cy, 5, 9, spr_carrot);
         int ly = (int)(g->tick * 0.4f + 40) % 80 - 10;
         canvas_draw_xbm(c, 92, ly, 7, 7, spr_leaf);
-        int wx = (int)(g->tick * 0.8f) % (W + 28) - 14;
+        int wx = (int)(g->tick * 0.8f) % (SCREEN_W + 28) - 14;
         draw_cavia(c, wx, GROUND - 9, 1, (g->tick >> 2) & 1, false);
         draw_ground(c, 0, 0);
         canvas_set_font(c, FontSecondary);
-        if(((g->tick >> 4) & 1) == 0) canvas_draw_str_aligned(c, 64, 22, AlignCenter, AlignTop, "Druk OK");
+        if(((g->tick >> 4) & 1) == 0) canvas_draw_str_aligned(c, 64, 22, AlignCenter, AlignTop, "Press OK");
         snprintf(buf, sizeof(buf), "Best %d", g->best);
         canvas_draw_str_aligned(c, 64, 33, AlignCenter, AlignTop, buf);
+        canvas_set_bitmap_mode(c, false);
         furi_mutex_release(g->mutex);
         return;
     }
@@ -377,7 +382,7 @@ static void draw_cb(Canvas* c, void* ctx) {
     if(g->charge >= 1.0f && ((g->tick >> 3) & 1)) canvas_draw_str(c, 36, 64, "POP!");
     snprintf(buf, sizeof(buf), "Lv%d", g->level);
     canvas_draw_str_aligned(c, 127, 64, AlignRight, AlignBottom, buf);
-    if(g->msg > 0 && ((g->msg >> 2) & 1)) canvas_draw_str_aligned(c, 64, 14, AlignCenter, AlignTop, "Sneller!");
+    if(g->msg > 0 && ((g->msg >> 2) & 1)) canvas_draw_str_aligned(c, 64, 14, AlignCenter, AlignTop, "Faster!");
 
     if(g->st == StPause) {
         canvas_set_color(c, ColorWhite);
@@ -385,9 +390,9 @@ static void draw_cb(Canvas* c, void* ctx) {
         canvas_set_color(c, ColorBlack);
         canvas_draw_frame(c, 28, 18, 72, 24);
         canvas_set_font(c, FontPrimary);
-        canvas_draw_str_aligned(c, 64, 21, AlignCenter, AlignTop, "PAUZE");
+        canvas_draw_str_aligned(c, 64, 21, AlignCenter, AlignTop, "PAUSE");
         canvas_set_font(c, FontSecondary);
-        canvas_draw_str_aligned(c, 64, 32, AlignCenter, AlignTop, "OK = verder");
+        canvas_draw_str_aligned(c, 64, 32, AlignCenter, AlignTop, "OK = resume");
     } else if(g->st == StOver) {
         canvas_set_color(c, ColorWhite);
         canvas_draw_box(c, 16, 6, 96, 48);
@@ -400,9 +405,10 @@ static void draw_cb(Canvas* c, void* ctx) {
         snprintf(buf, sizeof(buf), "Score %d  Best %d", g->score, g->best);
         canvas_draw_str_aligned(c, 64, 25, AlignCenter, AlignTop, buf);
         if(g->new_best && ((g->tick >> 3) & 1))
-            canvas_draw_str_aligned(c, 64, 34, AlignCenter, AlignTop, "Nieuw record!");
-        canvas_draw_str_aligned(c, 64, 43, AlignCenter, AlignTop, "OK = opnieuw");
+            canvas_draw_str_aligned(c, 64, 34, AlignCenter, AlignTop, "New record!");
+        canvas_draw_str_aligned(c, 64, 43, AlignCenter, AlignTop, "OK = again");
     }
+    canvas_set_bitmap_mode(c, false);
     furi_mutex_release(g->mutex);
 }
 

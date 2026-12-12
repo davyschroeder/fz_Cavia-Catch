@@ -1,113 +1,150 @@
-<!DOCTYPE html>
-<html lang="nl">
+<!doctype html>
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cavia Catch</title>
-<meta name="claude:search" content="Cavia Catch is een speelbaar 1-bit arcadespelletje op een oranje monochroom scherm van 128 bij 64 pixels, gemaakt voor de Flipper Zero. Je loopt met een cavia heen en weer, vangt vallende groente en springt als popcorn over stenen. Het draait in een getekende handheld met D-pad, OK- en Back-knop en is ook met het toetsenbord te bedienen.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<meta name="description" content="Cavia Catch, a 1-bit game for the Flipper Zero: catch falling vegetables, dodge stones and popcorn over danger.">
 <style>
-:root{color-scheme:dark;--bg:#163626;--bg2:#0f2a1d;--ink:#eef3ea;--mut:#a9c2ae;--acc:#ff8a00;--shell:#2a2c3a;--shell2:#1d1f2b}
+:root{--bg:#0c0b12;--fg:#f3f1f8;--muted:#9a95ab;--accent:#ff8a3d;--accent-2:#ff4f8b;--line:rgba(255,255,255,.08);--line-strong:rgba(255,255,255,.16);
+  --surface:rgba(255,255,255,.035);--code-bg:#0f0d16;color-scheme:dark;
+  --f-display:system-ui,-apple-system,"Segoe UI",sans-serif;--f-body:system-ui,-apple-system,"Segoe UI",sans-serif;--f-mono:ui-monospace,"SFMono-Regular",Consolas,monospace}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2{font-family:Silkscreen,monospace;font-weight:700;line-height:1.05;margin:0}
-a{color:var(--acc)}
-pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
-button{font:inherit;cursor:pointer}
-:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+html,body{margin:0}
+body{background:var(--bg);color:var(--fg);font:1rem/1.6 var(--f-body);padding:1.5rem 16px 3rem;overflow-x:clip}
+.wrap{max-width:68rem;margin:0 auto}
+a{color:inherit}
+code{font-family:var(--f-mono);font-size:.92em;overflow-wrap:anywhere}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:8px}
+.btn{display:inline-flex;align-items:center;gap:.5rem;padding:.8rem 1.25rem;border-radius:999px;font-weight:600;font-size:.95rem;text-decoration:none}
+.btn.primary{background:linear-gradient(100deg,var(--accent),var(--accent-2));color:#fff}
+.fz-head h1{font-family:var(--f-display);font-weight:800;font-size:clamp(2rem,5vw,3rem);letter-spacing:-.03em;line-height:1.05;margin:0;color:var(--accent)}
+footer{margin-top:2.5rem;padding-top:1rem;border-top:1px solid var(--line);color:var(--muted);font-size:.9rem}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* Flipper Zero page (flipper.html): the handheld with the playable Cavia Catch screen */
+.fz-game{scroll-margin-top:5rem}
+.fz-head{display:flex;flex-wrap:wrap;gap:.4rem 1.5rem;align-items:end;justify-content:space-between;margin-bottom:1rem}
+.fz-head h2{font-family:var(--f-display);font-weight:800;font-size:clamp(2rem,5vw,3rem);letter-spacing:-.03em;line-height:1.05;margin:0;color:var(--accent)}
+.fz-head p{margin:0;color:var(--muted);max-width:46ch}
+.fz-dev{--shell:#2a2c3a;--shell2:#1d1f2b;background:linear-gradient(160deg,var(--shell),var(--shell2));border-radius:40px 40px 64px 40px;padding:clamp(14px,3vw,30px);
+  display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:clamp(12px,3vw,36px);align-items:center;box-shadow:0 24px 60px #0007,inset 0 2px 0 #ffffff14}
+.fz-bez{background:#111219;border-radius:16px;padding:clamp(8px,1.6vw,16px);box-shadow:inset 0 2px 8px #000a}
+.lcd{display:block;width:100%;aspect-ratio:2/1;image-rendering:pixelated;image-rendering:crisp-edges;border-radius:4px;background:#ff8a00}
+.fz-lbl{display:flex;justify-content:space-between;margin-top:8px;font:11px var(--f-mono);color:#8a8ca3}
+.fz-pad{display:grid;justify-items:center;gap:14px}
+.fz-dpad{position:relative;width:min(100%,190px);aspect-ratio:1;border-radius:50%;background:#14151e;box-shadow:inset 0 3px 10px #000b,0 1px 0 #ffffff14}
+.fz-dpad button{position:absolute;border:0;background:transparent;color:#d9dae6;width:34%;height:34%;font-size:clamp(14px,2.4vw,20px);touch-action:none;border-radius:12px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.fz-dpad button.on,.fz-dpad button:active{color:#ff8a00}
+.fz-dpad .b-up{top:2%;left:33%}.fz-dpad .b-dn{bottom:2%;left:33%}.fz-dpad .b-lf{left:2%;top:33%}.fz-dpad .b-rt{right:2%;top:33%}
+.fz-dpad .b-ok{left:31%;top:31%;width:38%;height:38%;border-radius:50%;background:#3a3d52;font:600 clamp(11px,1.8vw,14px) var(--f-mono);box-shadow:0 3px 0 #0009}
+.fz-dpad .b-ok.on{background:#ff8a00;color:#1a1208;box-shadow:0 1px 0 #0009;transform:translateY(2px)}
+.fz-bk{border:0;background:#3a3d52;color:#d9dae6;border-radius:999px;padding:10px 18px;min-height:44px;font:600 13px var(--f-mono);box-shadow:0 3px 0 #0009;touch-action:none;justify-self:end;cursor:pointer}
+.fz-bk.on{background:#ff8a00;color:#1a1208}
+@media(max-width:620px){.fz-dev{grid-template-columns:minmax(0,1fr);border-radius:32px}.fz-pad{grid-template-columns:auto auto;align-items:end;justify-content:center}}
+.fz-bar{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between;margin-top:14px;color:var(--muted);font-size:.95rem}
+.fz-bar kbd{font:500 .8rem var(--f-mono);background:var(--code-bg);border:1px solid var(--line-strong);border-radius:6px;padding:1px 7px;color:var(--fg)}
+.fz-btn{border:1px solid var(--line-strong);background:var(--surface);color:var(--fg);border-radius:999px;padding:8px 16px;min-height:44px;font:inherit;cursor:pointer}
+.fz-info{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr));gap:2rem;padding-block:2rem 1rem}
+.fz-info h2{font-family:var(--f-display);font-weight:800;font-size:1.5rem;letter-spacing:-.02em;color:var(--accent);margin:0 0 .8rem}
+.fz-rules{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.fz-rules li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:center}
+.fz-rules canvas{width:44px;height:44px;image-rendering:pixelated;background:#ff8a00;border-radius:8px}
+.fz-steps{margin:0;padding-left:1.3em;display:grid;gap:8px}
+.fz-info pre{background:var(--code-bg);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:12px 0 0;font:.85rem/1.5 var(--f-mono);overflow-x:auto}
+.fz-info .fz-btn{margin-top:8px}
+.fz-note{color:var(--muted);font-size:.9rem;margin-top:10px}
+.fz-gh{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1rem}
+.fz-game+.fz-game{margin-top:3rem;padding-top:2.5rem;border-top:1px solid var(--line)}
+
+/* Pinball: the same handheld, turned a quarter turn. Screen on top, keys below, and the texts on it turn along. */
+.fz-tallwrap{display:grid;grid-template-columns:auto minmax(0,1fr);gap:1.5rem 2.5rem;align-items:start}
+.fz-tallcol{display:grid;justify-items:center;max-width:100%}
+.fz-tallcol .fz-bar{max-width:22rem;justify-content:center;text-align:center}
+.fz-tallwrap .fz-info{grid-template-columns:minmax(0,1fr);padding-block:0}
+.fz-dev.fz-tall{grid-template-columns:auto;justify-items:center;gap:clamp(12px,2vh,22px);border-radius:40px 40px 40px 64px;padding:clamp(14px,2.4vw,24px);width:fit-content;max-width:100%}
+.fz-tall .fz-screen{display:flex;gap:8px;align-items:stretch}
+.fz-tall .fz-lbl{writing-mode:vertical-rl;margin:0;white-space:nowrap}
+.fz-tall .lcd{width:auto;height:min(54vh,480px);aspect-ratio:1/2;max-width:calc(100vw - 110px)}
+.fz-tall .fz-pad{grid-template-columns:auto auto;align-items:end;justify-content:center;gap:10px;position:relative}
+.fz-tall .fz-dpad{width:clamp(120px,22vh,160px);order:2}
+.fz-tall .fz-bk{order:1;align-self:end;justify-self:start;padding:14px 8px;min-width:44px}
+.fz-tall .b-ok span,.fz-tall .fz-bk span{display:inline-block;transform:rotate(90deg)}
+.fz-tall .fz-bk span{writing-mode:initial;white-space:nowrap}
+.fz-rules.fz-plain{list-style:disc;padding-left:1.2em}
+.fz-rules.fz-plain li{display:list-item}
+@media(max-width:760px){.fz-tallwrap{grid-template-columns:minmax(0,1fr)}.fz-tallwrap .fz-info{padding-block:1rem 0}}
+.fz-index{display:flex;flex-wrap:wrap;gap:.5rem;margin:1rem 0 0}
+.fz-index a{text-decoration:none;font-size:.9rem;font-weight:500;padding:.45rem .9rem;border:1px solid var(--line-strong);border-radius:999px;background:var(--surface)}
+.fz-index a:hover{background:var(--line)}
 </style>
 </head>
 <body>
-
-<style>
-.top{max-width:1100px;margin:0 auto;padding:28px 16px 8px;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:end;justify-content:space-between}
-.top h1{font-size:clamp(32px,6vw,52px);color:var(--acc)}
-.top p{margin:0;color:var(--mut);max-width:46ch}
-</style>
-<header class="top">
-  <h1>Cavia Catch</h1>
-  <p>Een 1-bit spelletje voor de Flipper Zero. Speel het hier, of zet het op je eigen Flipper.</p>
-</header>
-
-<style>
-.stage{max-width:1100px;margin:0 auto;padding:16px}
-.dev{background:linear-gradient(160deg,var(--shell),var(--shell2));border-radius:40px 40px 64px 40px;padding:clamp(14px,3vw,30px);display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:clamp(12px,3vw,36px);align-items:center;box-shadow:0 24px 60px #0007,inset 0 2px 0 #ffffff14}
-.bez{background:#111219;border-radius:16px;padding:clamp(8px,1.6vw,16px);box-shadow:inset 0 2px 8px #000a}
-#lcd{display:block;width:100%;aspect-ratio:2/1;image-rendering:pixelated;image-rendering:crisp-edges;border-radius:4px;background:#ff8a00}
-.lbl{display:flex;justify-content:space-between;margin-top:8px;font:11px Silkscreen,monospace;color:#8a8ca3}
-.pad{display:grid;grid-template-columns:auto;justify-items:center;gap:14px}
-.dpad{position:relative;width:min(100%,190px);aspect-ratio:1;border-radius:50%;background:#14151e;box-shadow:inset 0 3px 10px #000b,0 1px 0 #ffffff14}
-.dpad button{position:absolute;border:0;background:transparent;color:#d9dae6;width:34%;height:34%;font-size:clamp(14px,2.4vw,20px);touch-action:none;border-radius:12px}
-.dpad button.on,.dpad button:active{color:var(--acc)}
-.b-up{top:2%;left:33%}.b-dn{bottom:2%;left:33%}.b-lf{left:2%;top:33%}.b-rt{right:2%;top:33%}
-.dpad .b-ok{left:31%;top:31%;width:38%;height:38%;border-radius:50%;background:#3a3d52;font:700 clamp(11px,1.8vw,14px) Silkscreen,monospace;box-shadow:0 3px 0 #0009}
-.dpad .b-ok.on{background:var(--acc);color:#1a1208;box-shadow:0 1px 0 #0009;transform:translateY(2px)}
-.b-bk{border:0;background:#3a3d52;color:#d9dae6;border-radius:999px;padding:10px 18px;min-height:44px;font:700 13px Silkscreen,monospace;box-shadow:0 3px 0 #0009;touch-action:none;justify-self:end}
-.b-bk.on{background:var(--acc);color:#1a1208}
-@media(max-width:620px){.dev{grid-template-columns:minmax(0,1fr);border-radius:32px}.pad{grid-template-columns:auto auto;align-items:end;justify-content:center}}
-.bar{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between;margin-top:14px;color:var(--mut);font-size:15px}
-.bar kbd{font:600 13px Inter,sans-serif;background:var(--bg2);border:1px solid #ffffff22;border-radius:6px;padding:1px 7px;color:var(--ink)}
-.snd{border:1px solid #ffffff33;background:transparent;color:var(--ink);border-radius:999px;padding:8px 16px;min-height:44px}
-</style>
-<main class="stage">
-  <div class="dev">
-    <div>
-      <div class="bez"><canvas id="lcd" width="128" height="64" aria-label="Spelscherm, 128 bij 64 pixels"></canvas></div>
-      <div class="lbl"><span>128×64 · 1-bit</span><span>Invict Game Studio</span></div>
+<div class="wrap">
+  <section class="page-body fz-game" id="cavia-catch" data-game="cavia-catch">
+    <div class="fz-head">
+      <h1>Cavia Catch</h1>
+      <p>A 1-bit game for the Flipper Zero. Play it here, or put it on your own Flipper.</p>
     </div>
-    <div class="pad">
-      <div class="dpad">
-        <button class="b-up" data-k="up" aria-label="Omhoog">▲</button>
-        <button class="b-lf" data-k="left" aria-label="Links">◀</button>
-        <button class="b-ok" data-k="ok" aria-label="OK">OK</button>
-        <button class="b-rt" data-k="right" aria-label="Rechts">▶</button>
-        <button class="b-dn" data-k="down" aria-label="Omlaag">▼</button>
+    <div class="fz-dev">
+      <div>
+        <div class="fz-bez"><canvas class="lcd" width="128" height="64" aria-label="Game screen, 128 by 64 pixels"></canvas></div>
+        <div class="fz-lbl"><span>128×64 · 1-bit</span><span>Invict Game Studio</span></div>
       </div>
-      <button class="b-bk" data-k="back" aria-label="Back">↩ Back</button>
+      <div class="fz-pad">
+        <div class="fz-dpad">
+          <button type="button" class="b-up" data-k="up" aria-label="Up">▲</button>
+          <button type="button" class="b-lf" data-k="left" aria-label="Left">◀</button>
+          <button type="button" class="b-ok" data-k="ok" aria-label="OK">OK</button>
+          <button type="button" class="b-rt" data-k="right" aria-label="Right">▶</button>
+          <button type="button" class="b-dn" data-k="down" aria-label="Down">▼</button>
+        </div>
+        <button type="button" class="fz-bk" data-k="back" aria-label="Back">↩ Back</button>
+      </div>
     </div>
-  </div>
-  <div class="bar">
-    <span><kbd>←</kbd> <kbd>→</kbd> lopen · <kbd>OK</kbd> / <kbd>Spatie</kbd> / <kbd>↑</kbd> popcorn-sprong · <kbd>Esc</kbd> pauze</span>
-    <button class="snd" id="snd" aria-pressed="true">Geluid: aan</button>
-  </div>
-</main>
+    <div class="fz-bar">
+      <span><kbd>←</kbd> <kbd>→</kbd> walk · <kbd>OK</kbd> / <kbd>Space</kbd> / <kbd>↑</kbd> popcorn jump · <kbd>Esc</kbd> pause</span>
+      <button type="button" class="fz-btn snd" aria-pressed="true">Sound: on</button>
+    </div>
 
-<style>
-.info{max-width:1100px;margin:0 auto;padding:28px 16px 56px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:28px}
-.info h2{font-size:22px;color:var(--acc);margin-bottom:12px}
-.rules{list-style:none;padding:0;margin:0;display:grid;gap:10px}
-.rules li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:center}
-.rules canvas{width:44px;height:44px;image-rendering:pixelated;background:#ff8a00;border-radius:8px}
-.steps{margin:0;padding-left:1.3em;display:grid;gap:8px}
-pre{background:var(--bg2);border-radius:12px;padding:14px 16px;margin:12px 0 0;font:14px/1.5 ui-monospace,Menlo,monospace;color:#ffd7a8}
-.cp{margin-top:8px;border:1px solid #ffffff33;background:transparent;color:var(--ink);border-radius:999px;padding:8px 16px;min-height:44px}
-.note{color:var(--mut);font-size:14px;margin-top:10px}
-</style>
-<section class="info">
-  <div>
-    <h2>Zo speel je</h2>
-    <ul class="rules" id="rules"></ul>
-  </div>
-  <div>
-    <h2>Op je echte Flipper</h2>
-    <ol class="steps">
-      <li>Zet <code>application.fam</code> en <code>cavia_catch.c</code> samen in een map <code>cavia_catch</code>.</li>
-      <li>Installeer ufbt en sluit je Flipper met USB aan.</li>
-      <li>Bouw en start het spel in die map:</li>
-    </ol>
-<pre id="cmd">pip install --upgrade ufbt
+    <div class="fz-info">
+      <div>
+        <h2>How to play</h2>
+        <ul class="fz-rules">
+          <li><canvas width="16" height="16" data-s="carrot"></canvas><span>Catch carrots, lettuce and cucumber: each piece is 1 point.</span></li>
+          <li><canvas width="16" height="16" data-s="gold"></canvas><span>The golden dandelion is 5 points and gives you a heart back.</span></li>
+          <li><canvas width="16" height="16" data-s="rock"></canvas><span>Stones cost a heart. After three hearts you're out.</span></li>
+          <li><canvas width="16" height="16" data-s="cavia"></canvas><span>Press OK for a popcorn jump. Bounce a stone away while in the air and you get 2 points. The POP bar then charges again.</span></li>
+        </ul>
+      </div>
+      <div>
+        <h2>On your real Flipper</h2>
+        <ol class="fz-steps">
+          <li>Put <code>application.fam</code>, <code>cavia_catch.c</code> and <code>cavia_catch.png</code> together in a folder <code>cavia_catch</code>.</li>
+          <li>Install ufbt and connect your Flipper with USB.</li>
+          <li>Build and start the game in that folder:</li>
+        </ol>
+<pre class="cmd">pip install --upgrade ufbt
 cd cavia_catch
 ufbt launch</pre>
-    <button class="cp" id="cp">Kopieer commando's</button>
-    <p class="note">Het spel komt daarna ook onder Apps → Games te staan. Met Back verlaat je het vanaf het titelscherm, en lang Back drukken sluit het altijd af.</p>
-  </div>
-</section>
+        <button type="button" class="fz-btn cp">Copy commands</button>
+        <p class="fz-note">After that the game is also listed under Apps → Games. Back leaves it from the title screen, and holding Back always closes it.</p>
+        <div class="fz-gh"><a class="btn primary" href="https://github.com/davyschroeder/fz_Cavia-Catch" target="_blank" rel="noopener">View on GitHub ↗</a></div>
+      </div>
+    </div>
+  </section>
 
+  <footer>Invict Game Studio · <a href="https://davyschroeder.nl/flipper.html">davyschroeder.nl</a> · <a href="https://github.com/davyschroeder/fz_Cavia-Catch">GitHub</a></footer>
+</div>
 <script>
+/* Cavia Catch: a 1-bit game for the Flipper Zero (128x64), playable in the browser on flipper.html.
+   The Flipper version (C) lives in github.com/davyschroeder/fz_Cavia-Catch. Same rules, same sprites. */
 {
-const W=128,H=64,cv=document.getElementById('lcd'),cx=cv.getContext('2d');
+const root=document.querySelector('[data-game="cavia-catch"]');
+if(root){
+const NLL=(document.documentElement.lang||'').indexOf('nl')===0;
+/* in-game texts are always English; the page around it follows the page language */
+const T=Object.assign({press:'PRESS OK',faster:'FASTER!',pause:'PAUSE',resume:'OK = RESUME',rec:'NEW RECORD!',again:'OK = AGAIN'},NLL?{snd:'Geluid: ',on:'aan',off:'uit',copied:'Gekopieerd',fail:'Kopi\u00ebren lukte niet'}:{snd:'Sound: ',on:'on',off:'off',copied:'Copied',fail:'Copy failed'});
+const W=128,H=64,cv=root.querySelector('canvas.lcd'),cx=cv.getContext('2d');
 const img=cx.createImageData(W,H),buf=new Uint8Array(W*H);
 const ON=[28,18,8],OFF=[255,138,0];
 let OX=0,OY=0;
@@ -135,7 +172,9 @@ const VEG=['carrot','leaf','cuke'];
 
 /* --- invoer --- */
 const held={};let presses=[];
-const btns=[...document.querySelectorAll('[data-k]')];
+const btns=[...root.querySelectorAll('[data-k]')];
+const dev=root.querySelector('.fz-dev');
+function mine(){let best=null,bv=0;document.querySelectorAll('.fz-dev').forEach(d=>{const r=d.getBoundingClientRect(),v=Math.max(0,Math.min(r.bottom,innerHeight)-Math.max(r.top,0))/Math.max(1,r.height);if(v>bv){bv=v;best=d}});return bv>.3&&best===dev}
 const vis=(k,on)=>btns.forEach(b=>{if(b.dataset.k===k)b.classList.toggle('on',on)});
 const down=k=>{if(held[k])return;held[k]=true;presses.push(k);vis(k,true);click()};
 const up=k=>{held[k]=false;vis(k,false)};
@@ -145,14 +184,14 @@ btns.forEach(b=>{const k=b.dataset.k;
  b.addEventListener('contextmenu',e=>e.preventDefault());
 });
 const KM={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down',Enter:'ok',' ':'ok',Escape:'back',Backspace:'back',a:'left',d:'right',w:'up',s:'down'};
-addEventListener('keydown',e=>{const k=KM[e.key];if(!k||e.target.closest('button.snd,button.cp'))return;e.preventDefault();if(!e.repeat)down(k)});
+addEventListener('keydown',e=>{const k=KM[e.key];if(!k||e.ctrlKey||e.metaKey||e.altKey)return;const f=e.target.closest&&e.target.closest('a,input,textarea,select,button');if(f&&!f.closest('.fz-dev'))return;if(!mine())return;e.preventDefault();if(!e.repeat)down(k)});
 addEventListener('keyup',e=>{const k=KM[e.key];if(k)up(k)});
 addEventListener('blur',()=>Object.keys(held).forEach(up));
 
 /* --- geluid (buzzer) --- */
 let ac=null,mute=false;
-const snd=document.getElementById('snd');
-snd.addEventListener('click',()=>{mute=!mute;snd.textContent='Geluid: '+(mute?'uit':'aan');snd.setAttribute('aria-pressed',String(!mute))});
+const snd=root.querySelector('.snd');
+snd.addEventListener('click',()=>{mute=!mute;snd.textContent=T.snd+(mute?T.off:T.on);snd.setAttribute('aria-pressed',String(!mute))});
 function click(){if(mute)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(_){}}
 function tone(f,d=.05,f2){if(mute||!ac)return;try{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type='square';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.linearRampToValueAtTime(f2,t+d);g.gain.value=.035;o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}catch(_){}}
 
@@ -175,6 +214,7 @@ function pop(x,y,t){fx.push({x,y,t:24,s:t})}
 function update(){
  tick++;
  const pr=presses;presses=[];
+ if(shake>0)shake--; /* in every state, or the game-over screen would keep shaking */
  if(st==='title'){if(pr.includes('ok')){reset();st='play';tone(660,.06);setTimeout(()=>tone(990,.08),70)}return}
  if(st==='pause'){if(pr.includes('ok')||pr.includes('back')){st='play';tone(660,.04)}return}
  if(st==='over'){if(tick>20&&pr.includes('ok')){reset();st='play';tone(660,.06)}if(pr.includes('back'))st='title';return}
@@ -186,7 +226,7 @@ function update(){
  if((pr.includes('ok')||pr.includes('up'))&&!p.air&&charge>=1){p.air=true;p.vy=3.2;charge=0;tone(520,.12,1100)}
  if(p.air){p.h+=p.vy;p.vy-=.25;if(p.h<=0){p.h=0;p.air=false;p.vy=0}}
  if(charge<1)charge=Math.min(1,charge+1/45);
- if(inv>0)inv--;if(shake>0)shake--;if(msg>0)msg--;
+ if(inv>0)inv--;if(msg>0)msg--;
  // spawnen
  if(--spawn<=0){addItem();spawn=Math.max(9,38-level*2.4)+rnd(0,14)|0}
  const top=GROUND-9-Math.round(p.h),pb={x:p.x+1,y:top,w:12,h:8};
@@ -237,7 +277,7 @@ function draw(){
   const cy=(tick*.5)%80-10;spr(S.carrot,30,cy|0);spr(S.leaf,92,((tick*.4+40)%80-10)|0);
   const wx=((tick*.8)%(W+28))-14,dir=1;drawCavia(wx|0,GROUND-9,dir,(tick>>2)&1,false);
   drawGround();
-  if((tick>>4)%2===0)ctx('DRUK OK',30);
+  if((tick>>4)%2===0)ctx(T.press,30);
   ctx('BEST '+best,40);
   return flush();
  }
@@ -247,39 +287,36 @@ function draw(){
  if(!(inv>0&&(inv>>2)%2))drawCavia(Math.round(p.x),GROUND-9-Math.round(p.h),p.dir,p.step,p.air);
  if(p.air&&p.h>2){px(p.x+6-p.dir*8,GROUND-4-Math.round(p.h/2));px(p.x+7-p.dir*9,GROUND-2-Math.round(p.h/3))}
  hud();
- if(msg>0&&(msg>>2)%2)ctx('SNELLER!',14);
- if(st==='pause'){box(28,18,72,22,0);frm(28,18,72,22);ctx('PAUZE',22,2);ctx('OK = VERDER',33)}
+ if(msg>0&&(msg>>2)%2)ctx(T.faster,14);
+ if(st==='pause'){box(28,18,72,22,0);frm(28,18,72,22);ctx(T.pause,22,2);ctx(T.resume,33)}
  if(st==='over'){
   box(16,6,96,46,0);frm(16,6,96,46);frm(18,8,92,42);
   ctx('GAME OVER',12,2);ctx('SCORE '+score,26);ctx('BEST '+best,33);
-  if(newBest&&(tick>>3)%2)ctx('NIEUW RECORD!',40);else if(!newBest)ctx('OK = OPNIEUW',42);
+  if(newBest&&(tick>>3)%2)ctx(T.rec,40);else if(!newBest)ctx(T.again,42);
  }
  flush();
 }
 function flush(){const d=img.data;for(let i=0;i<W*H;i++){const c=buf[i]?ON:OFF,j=i*4;d[j]=c[0];d[j+1]=c[1];d[j+2]=c[2];d[j+3]=255}cx.putImageData(img,0,0)}
 
-let last=performance.now(),acc=0;const DT=1000/30;
-function loop(now){acc+=Math.min(250,now-last);last=now;while(acc>=DT){update();acc-=DT}draw();requestAnimationFrame(loop)}
+let last=performance.now(),acc=0,onscreen=true;const DT=1000/30;
+function loop(now){requestAnimationFrame(loop);if(!onscreen){last=now;return}acc+=Math.min(250,now-last);last=now;while(acc>=DT){update();acc-=DT}draw()}
 requestAnimationFrame(loop);
+/* off screen: pause, and stop drawing until the handheld is back in view */
+try{const io=new IntersectionObserver(es=>{for(const e of es){onscreen=e.isIntersecting;if(!onscreen){Object.keys(held).forEach(up);if(st==='play')st='pause'}}});io.observe(dev)}catch(_){}
 
-/* --- uitleg met mini-sprites --- */
-const rules=[
- ['carrot','Vang wortels, sla en komkommer: elk stuk is 1 punt.'],
- ['gold','De gouden paardenbloem is 5 punten en geeft een hartje terug.'],
- ['rock','Stenen kosten een hartje. Na drie hartjes ben je af.'],
- ['cavia','Druk OK voor een popcorn-sprong. Kaats je in de lucht tegen een steen, dan krijg je 2 punten. De POP-balk laadt daarna weer op.']
-];
-const ul=document.getElementById('rules');
-ul.innerHTML=rules.map((r,i)=>`<li><canvas width="16" height="16" data-i="${i}"></canvas><span>${r[1]}</span></li>`).join('');
-ul.querySelectorAll('canvas').forEach(c=>{
- const g=c.getContext('2d'),id=g.createImageData(16,16),k=rules[+c.dataset.i][0],s=k==='cavia'?BODY.concat([FEET[0]]):S[k];
+
+/* --- mini sprites next to the rules --- */
+root.querySelectorAll('canvas[data-s]').forEach(c=>{
+ const g=c.getContext('2d'),id=g.createImageData(16,16),k=c.dataset.s,s=k==='cavia'?BODY.concat([FEET[0]]):S[k];
  const ox=(16-s[0].length)>>1,oy=(16-s.length)>>1;
  for(let y=0;y<16;y++)for(let x=0;x<16;x++){const r=s[y-oy],on=r&&r[x-ox]==='X',col=on?ON:OFF,j=(y*16+x)*4;id.data[j]=col[0];id.data[j+1]=col[1];id.data[j+2]=col[2];id.data[j+3]=255}
  g.putImageData(id,0,0);
 });
-
-const cp=document.getElementById('cp');
-cp.addEventListener('click',()=>{navigator.clipboard.writeText(document.getElementById('cmd').textContent).then(()=>{cp.textContent='Gekopieerd'},()=>{cp.textContent='Kopiëren lukte niet'})});
+snd.textContent=T.snd+T.on;
+const cp=root.querySelector('.cp');
+if(cp)cp.addEventListener('click',()=>{const done=t=>{cp.textContent=t;setTimeout(()=>{cp.textContent=cp.dataset.label},2000)};cp.dataset.label=cp.dataset.label||cp.textContent;
+ try{navigator.clipboard.writeText(root.querySelector('.cmd').textContent).then(()=>done(T.copied),()=>done(T.fail))}catch(_){done(T.fail)}});
+}
 }
 </script>
 </body>
