@@ -21,7 +21,7 @@ code{font-family:var(--f-mono);font-size:.92em;overflow-wrap:anywhere}
 .fz-head h1{font-family:var(--f-display);font-weight:800;font-size:clamp(2rem,5vw,3rem);letter-spacing:-.03em;line-height:1.05;margin:0;color:var(--accent)}
 footer{margin-top:2.5rem;padding-top:1rem;border-top:1px solid var(--line);color:var(--muted);font-size:.9rem}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-/* Flipper Zero games (cavia-catch.html, firetower.html, pinball.html): the handheld with the playable screen */
+/* Flipper Zero games (cavia-catch.html, lighthouse.html, pinball.html): the handheld with the playable screen */
 .fz-game{scroll-margin-top:5rem}
 .fz-head{display:flex;flex-wrap:wrap;gap:.4rem 1.5rem;align-items:end;justify-content:space-between;margin-bottom:1rem}
 .fz-head h2{font-family:var(--f-display);font-weight:800;font-size:clamp(2rem,5vw,3rem);letter-spacing:-.03em;line-height:1.05;margin:0;color:var(--accent)}
@@ -106,6 +106,16 @@ a.fz-pick:hover{border-color:var(--line-strong);transform:translateY(-2px)}
 /* touch screens and narrow windows: the whole handheld fits on the screen, the keys included */
 @media(hover:none),(max-width:760px){.fz-turn{--len:clamp(460px,calc(100vh - 6.5rem),860px)}}
 @media(max-width:760px){.fz-turnwrap{grid-template-columns:minmax(0,1fr)}.fz-turnwrap .fz-info{padding-block:1rem 0}}
+
+/* download steps and the fold-out with the ufbt commands */
+.fz-dl{margin:.4rem 0 .8rem}
+.fz-dl .btn code{font:inherit;font-family:var(--f-mono);font-size:.85em;background:none;padding:0;color:inherit}
+.fz-build{margin:1rem 0 .6rem;border:1px solid var(--line);border-radius:12px;padding:.5rem .8rem}
+.fz-build summary{cursor:pointer;font-weight:600}
+.fz-build[open] summary{margin-bottom:.6rem}
+
+/* the line that shows up under the handheld once a game controller is seen (fz-gamepad.js) */
+.fz-pad-hint{flex-basis:100%;font-size:.88rem}
 </style>
 </head>
 <body>
@@ -148,6 +158,18 @@ a.fz-pick:hover{border-color:var(--line-strong);transform:translateY(-2px)}
       <div>
         <h2>On your real Flipper</h2>
         <ol class="fz-steps">
+          <li>Download the ready-made game:</li>
+        </ol>
+        <p class="fz-dl"><a class="btn primary" href="https://github.com/davyschroeder/fz_Cavia-Catch/releases/latest/download/cavia_catch.fap" download><span>Download</span> <code>cavia_catch.fap</code></a></p>
+        <ol class="fz-steps" start="2">
+          <li>Open <a href="https://flipper.net/downloads" target="_blank" rel="noopener">qFlipper ↗</a> and connect your Flipper with USB.</li>
+          <li>Open the file manager and drag the file to <b>SD Card → apps → Games</b>.</li>
+          <li>Start it on your Flipper with <b>Apps → Games</b>.</li>
+        </ol>
+        <p class="fz-note">Built for the newest official firmware. Does your Flipper say the API doesn’t match? Update it in qFlipper first.</p>
+        <details class="fz-build">
+        <summary>Or build it yourself with ufbt</summary>
+        <ol class="fz-steps">
           <li>Put <code>application.fam</code>, <code>cavia_catch.c</code> and <code>cavia_catch.png</code> together in a folder <code>cavia_catch</code>.</li>
           <li>Install ufbt and connect your Flipper with USB.</li>
           <li>Build and start the game in that folder:</li>
@@ -156,6 +178,7 @@ a.fz-pick:hover{border-color:var(--line-strong);transform:translateY(-2px)}
 cd cavia_catch
 ufbt launch</pre>
         <button type="button" class="fz-btn cp">Copy commands</button>
+        </details>
         <p class="fz-note">After that the game is also listed under Apps → Games. Back leaves it from the title screen, and holding Back always closes it.</p>
         <div class="fz-gh"><a class="btn primary" href="https://github.com/davyschroeder/fz_Cavia-Catch" target="_blank" rel="noopener">View on GitHub ↗</a></div>
       </div>
@@ -347,6 +370,78 @@ if(cp)cp.addEventListener('click',()=>{const done=t=>{cp.textContent=t;setTimeou
  try{navigator.clipboard.writeText(root.querySelector('.cmd').textContent).then(()=>done(T.copied),()=>done(T.fail))}catch(_){done(T.fail)}});
 }
 }
+
+/* Game controllers for the Flipper Zero games in the browser.
+   The build (tools/build.py) adds this script to every page with a Flipper handheld (.fz-dev), so a new
+   Flipper game gets controller support without any work. It turns the controller into the keys the games
+   already listen to, so each game handles it exactly like the keyboard:
+     D-pad or left stick  -> arrow keys (the Flipper's D-pad)
+     A, X or Start        -> Enter     (OK)
+     B, Y or Select       -> Escape    (Back)
+     L and R (shoulders, triggers) -> whatever the game asks for in data-pad-l / data-pad-r on its
+                             [data-game] element, e.g. data-pad-l="left" data-pad-r="right" for the pinball flippers (named as on the keyboard).
+   As with the keyboard, the game whose handheld is most on screen gets the input. */
+(function(){
+  if (!navigator.getGamepads) return;
+  var KEY = {up:'ArrowUp', down:'ArrowDown', left:'ArrowLeft', right:'ArrowRight', ok:'Enter', back:'Escape'};
+  var down = {}, seen = false, running = false;
+  var nl = (document.documentElement.lang || '').indexOf('nl') === 0;
+
+  function send(type, k){
+    try { document.dispatchEvent(new KeyboardEvent(type, {key: KEY[k], bubbles: true, cancelable: true})); } catch(_) {}
+  }
+  /* the extra buttons the game on screen asks for (only one game per page, so the first one does) */
+  function extra(){
+    var el = document.querySelector('[data-game][data-pad-l], [data-game][data-pad-r]');
+    return el ? {l: el.getAttribute('data-pad-l'), r: el.getAttribute('data-pad-r')} : {};
+  }
+  function state(){
+    var pads = navigator.getGamepads() || [], st = null, ex = extra();
+    for (var i = 0; i < pads.length; i++){
+      var p = pads[i]; if (!p || !p.connected) continue;
+      st = st || {up:false, down:false, left:false, right:false, ok:false, back:false};
+      var b = function(n){ var x = p.buttons[n]; return !!(x && (x.pressed || x.value > 0.4)); };
+      var ax = p.axes[0] || 0, ay = p.axes[1] || 0;
+      st.up = st.up || b(12) || ay < -0.5;
+      st.down = st.down || b(13) || ay > 0.5;
+      st.left = st.left || b(14) || ax < -0.5;
+      st.right = st.right || b(15) || ax > 0.5;
+      st.ok = st.ok || b(0) || b(2) || b(9);
+      st.back = st.back || b(1) || b(3) || b(8);
+      if (ex.l && KEY[ex.l]) st[ex.l] = st[ex.l] || b(4) || b(6);
+      if (ex.r && KEY[ex.r]) st[ex.r] = st[ex.r] || b(5) || b(7);
+    }
+    return st;
+  }
+  /* a line under the handheld once a controller is seen */
+  function hint(){
+    document.querySelectorAll('.fz-bar').forEach(function(bar){
+      if (bar.querySelector('.fz-pad-hint')) return;
+      var s = document.createElement('span');
+      s.className = 'fz-pad-hint';
+      s.textContent = nl ? '🎮 Controller: D-pad of stick, A = OK, B = terug' : '🎮 Controller: D-pad or stick, A = OK, B = Back';
+      bar.appendChild(s);
+    });
+  }
+  function poll(){
+    var st = state();
+    if (!st){
+      Object.keys(down).forEach(function(k){ if (down[k]){ down[k] = false; send('keyup', k); } });
+      running = false;
+      return;
+    }
+    if (!seen){ seen = true; hint(); }
+    Object.keys(KEY).forEach(function(k){
+      if (st[k] && !down[k]){ down[k] = true; send('keydown', k); }
+      else if (!st[k] && down[k]){ down[k] = false; send('keyup', k); }
+    });
+    requestAnimationFrame(poll);
+  }
+  function start(){ if (!running){ running = true; requestAnimationFrame(poll); } }
+  window.addEventListener('gamepadconnected', start);
+  /* a controller that was already plugged in before the page opened shows up on its first button press */
+  start();
+})();
 </script>
 </body>
 </html>
